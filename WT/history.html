@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transaction History</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background: #f4f7fc;
+    padding: 20px;
+}
+
+/* Container */
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+/* Search */
+.search-box input {
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+/* Filters */
+.filters select {
+    padding: 8px;
+    border-radius: 6px;
+    margin-left: 10px;
+}
+
+/* Card */
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table th, table td {
+    padding: 12px;
+    text-align: left;
+}
+
+table th {
+    background: #1e293b;
+    color: white;
+    cursor: pointer;
+}
+
+table tr:nth-child(even) {
+    background: #f2f2f2;
+}
+
+/* Status */
+.status {
+    padding: 5px 10px;
+    border-radius: 6px;
+    color: white;
+    font-size: 12px;
+}
+
+.success { background: green; }
+.pending { background: orange; }
+
+/* Buttons */
+.export-btn {
+    padding: 8px 15px;
+    background: #1e293b;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Responsive */
+@media(max-width: 768px){
+    .header {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="search-box">
+            <input type="text" id="search" placeholder="Search transactions...">
+        </div>
+
+        <div class="filters">
+            <select id="typeFilter">
+                <option value="">All</option>
+                <option value="sent">Sent</option>
+                <option value="received">Received</option>
+            </select>
+
+            <button class="export-btn" onclick="exportCSV()">Export</button>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+        <h3>Transaction History</h3>
+
+        <table id="table">
+            <thead>
+                <tr>
+                    <th onclick="sortTable(0)">Date</th>
+                    <th onclick="sortTable(1)">Type</th>
+                    <th onclick="sortTable(2)">Name</th>
+                    <th onclick="sortTable(3)">Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="tbody">
+                <tr>
+                    <td>10-Apr-2026</td>
+                    <td>Sent</td>
+                    <td>Rahul</td>
+                    <td>₹2000</td>
+                    <td><span class="status success">Success</span></td>
+                </tr>
+                <tr>
+                    <td>09-Apr-2026</td>
+                    <td>Received</td>
+                    <td>Aman</td>
+                    <td>₹5000</td>
+                    <td><span class="status success">Success</span></td>
+                </tr>
+                <tr>
+                    <td>08-Apr-2026</td>
+                    <td>Sent</td>
+                    <td>Sneha</td>
+                    <td>₹1500</td>
+                    <td><span class="status pending">Pending</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+// Search
+document.getElementById("search").addEventListener("keyup", function() {
+    let filter = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#tbody tr");
+
+    rows.forEach(row => {
+        row.style.display = row.innerText.toLowerCase().includes(filter) ? "" : "none";
+    });
+});
+
+// Filter
+document.getElementById("typeFilter").addEventListener("change", function() {
+    let value = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#tbody tr");
+
+    rows.forEach(row => {
+        let type = row.cells[1].innerText.toLowerCase();
+        row.style.display = (value === "" || type === value) ? "" : "none";
+    });
+});
+
+// Sort Table
+function sortTable(n) {
+    let table = document.getElementById("table");
+    let rows = Array.from(table.rows).slice(1);
+
+    rows.sort((a, b) => a.cells[n].innerText.localeCompare(b.cells[n].innerText));
+
+    rows.forEach(row => table.appendChild(row));
+}
+
+// Export CSV
+function exportCSV() {
+    let rows = document.querySelectorAll("table tr");
+    let csv = [];
+
+    rows.forEach(row => {
+        let cols = row.querySelectorAll("td, th");
+        let data = [];
+        cols.forEach(col => data.push(col.innerText));
+        csv.push(data.join(","));
+    });
+
+    let blob = new Blob([csv.join("\n")], { type: "text/csv" });
+    let link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "transactions.csv";
+    link.click();
+}
+</script>
+
+</body>
+</html>
+```
